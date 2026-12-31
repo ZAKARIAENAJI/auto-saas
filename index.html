@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Auto Advisor</title>
+  <style>
+    :root {
+      --bg: #eef2f6;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #0f172a;
+      --primary-hover: #1e293b;
+      --accent: #0284c7;
+      --ok-bg: #ecfdf5;
+      --ok-text: #047857;
+      --err-bg: #fef2f2;
+      --err-border: #fecaca;
+      --err-text: #991b1b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: Inter, system-ui, -apple-system, Arial, sans-serif;
+      max-width: 760px;
+      margin: 36px auto;
+      padding: 0 16px;
+      background: radial-gradient(circle at top, #f8fafc 0%, var(--bg) 65%);
+      color: var(--text);
+    }
+
+    .box {
+      background: var(--surface);
+      padding: 28px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.06);
+    }
+
+    .head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: -0.02em;
+    }
+
+    .tag {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      background: #e0f2fe;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .grid { grid-template-columns: 1fr; }
+      .box { padding: 20px; }
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    input {
+      width: 100%;
+      padding: 11px 12px;
+      margin-top: 6px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 15px;
+      background: var(--surface-soft);
+      color: var(--text);
+      transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+    }
+
+    input:focus {
+      outline: none;
+      background: var(--surface);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
+    }
+
+    button {
+      width: 100%;
+      margin-top: 18px;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.05s;
+    }
+
+    button:hover { background: var(--primary-hover); }
+    button:active { transform: translateY(1px); }
+
+    #out { margin-top: 24px; }
+
+    .status {
+      color: var(--muted);
+      font-size: 14px;
+      padding: 14px;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      text-align: center;
+      background: var(--surface-soft);
+    }
+
+    .card {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 12px;
+      transition: border-color 0.15s, transform 0.15s;
+    }
+
+    .card:hover {
+      border-color: #cbd5e1;
+      transform: translateY(-1px);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .rank {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ok-text);
+      background: var(--ok-bg);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .type {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .car-name {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .price {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--accent);
+      margin: 4px 0 10px;
+    }
+
+    .metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 13px;
+      color: #334155;
+    }
+
+    .error {
+      background: var(--err-bg);
+      border: 1px solid var(--err-border);
+      color: var(--err-text);
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      white-space: pre-wrap;
+      overflow-x: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <div class="head">
+      <h2>Trouve la voiture idéale</h2>
+      <span class="tag">Auto Advisor</span>
+    </div>
+
+    <div class="grid">
+      <label for="budget">Budget max (MAD)
+        <input id="budget" type="number" value="260000" />
+      </label>
+
+      <label for="km">Kilomètres par an
+        <input id="km" type="number" value="15000" />
+      </label>
+
+      <label for="city">Part ville (0 à 1, ex: 0.7)
+        <input id="city" type="number" step="0.1" min="0" max="1" value="0.7" />
+      </label>
+
+      <label for="price">Prix carburant (MAD / L)
+        <input id="price" type="number" step="0.5" value="14" />
+      </label>
+    </div>
+
+    <button type="button" onclick="calc()">Comparer</button>
+
+    <div id="out"></div>
+  </div>
+
+  <script>
+    async function calc() {
+      const out = document.getElementById('out');
+      out.innerHTML = '<div class="status">Chargement...</div>';
+
+      const payload = {
+        budget_mad: Number(document.getElementById('budget').value),
+        km_per_year: Number(document.getElementById('km').value),
+        city_ratio: Number(document.getElementById('city').value),
+        fuel_price: Number(document.getElementById('price').value)
+      };
+
+      try {
+        const res = await fetch('/recommend', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const text = await res.text();
+
+        if (!res.ok) {
+          out.innerHTML = `<div class="error">HTTP ${res.status}: ${escapeHtml(text)}</div>`;
+          return;
+        }
+
+        const data = JSON.parse(text);
+        const list = Array.isArray(data.recommendations) ? data.recommendations : [];
+
+        if (list.length === 0) {
+          out.innerHTML = '<div class="status">Aucune voiture dans ce budget.</div>';
+          return;
+        }
+
+        const minCost = Number(list[0].annual_fuel_cost);
+
+        out.innerHTML = list.map((c, i) => {
+          const annual = Number(c.annual_fuel_cost);
+          const diff = Math.round(annual - minCost);
+          const diffText = i === 0 ? 'Meilleur coût' : `+${diff.toLocaleString()} MAD/an`;
+
+          return `
+            <div class="card">
+              <div class="card-top">
+                <span class="rank">#${i + 1} · ${escapeHtml(diffText)}</span>
+                <span class="type">${escapeHtml(String(c.type))}</span>
+              </div>
+              <div class="car-name">${escapeHtml(String(c.name))}</div>
+              <div class="price">${Number(c.price_mad).toLocaleString()} MAD</div>
+              <div class="metrics">
+                <span>Conso estimée : <b>${escapeHtml(String(c.avg_conso))} L/100km</b></span>
+                <span>Coût annuel : <b>${annual.toLocaleString()} MAD/an</b></span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        out.innerHTML = `<div class="error">Erreur réseau / JSON: ${escapeHtml(String(err))}</div>`;
+      }
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+    }
+  </script>
+</body>
+</html>
